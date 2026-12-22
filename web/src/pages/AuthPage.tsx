@@ -1,4 +1,4 @@
-import { ArrowLeft, Eye, EyeOff, LoaderCircle, MailCheck } from 'lucide-react'
+import { Eye, EyeOff, LoaderCircle, MailCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, auth, type User } from '../api'
 import { InkFilter, Stamp } from '../components/Stamp'
@@ -73,7 +73,7 @@ export function AuthPage({ mode, search, onAuthed }: { mode: Mode; search: strin
       <InkFilter />
       {/* ---------------- left: reassurance */}
       <aside className="relative hidden overflow-hidden bg-navy p-12 text-white lg:flex lg:flex-col">
-        <a {...linkProps('/')} className="flex items-center gap-2.5"><BrandMark light /><span className="font-display text-[17px] font-bold">Sponsor Jobs</span></a>
+        <div className="flex items-center gap-2.5"><BrandMark light /><span className="font-display text-[17px] font-bold">Sponsor Jobs</span></div>
         <div className="my-auto max-w-md">
           <div className="flex flex-wrap gap-4">
             {['Mentions sponsorship', 'Not mentioned', 'Mentions sponsorship'].map((s, i) => (
@@ -93,7 +93,6 @@ export function AuthPage({ mode, search, onAuthed }: { mode: Mode; search: strin
 
       {/* ---------------- right: the form */}
       <main className="flex flex-col px-6 py-8 sm:px-12">
-        <a {...linkProps('/')} className="inline-flex items-center gap-1.5 self-start rounded-lg py-1 text-[14px] font-medium text-muted hover:text-ink"><ArrowLeft className="size-4" aria-hidden />Home</a>
         <div className="mx-auto my-auto w-full max-w-[400px] py-10">
           <span className="lg:hidden"><BrandMark size={40} /></span>
           <h1 className="mt-5 font-display text-[32px] font-extrabold tracking-[-0.03em] lg:mt-0">{signup ? 'Create your account' : forgot ? 'Reset your password' : 'Sign in'}</h1>

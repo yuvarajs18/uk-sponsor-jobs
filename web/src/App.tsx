@@ -1,6 +1,6 @@
 import {
   ArrowUp, Bell, BellRing, Briefcase, ChevronRight, History, Map as MapIcon, MessageSquarePlus, Plug, RefreshCw,
-  Home, House, LogOut, Trash2, UserRound, X,
+  House, LogOut, Trash2, UserRound, X,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { linkProps, navigate } from './router'
@@ -479,7 +479,6 @@ function AccountMenu({ user, hasProfile, onProfile, onSignedOut }: { user: User;
       <p className="truncate px-4 pt-3 text-[13px] text-muted">{user.email}</p>
       <div className="py-2">
         <button onClick={onProfile} className={item}><UserRound className="size-4 text-muted" aria-hidden />{hasProfile ? 'Your profile and CV' : 'Add your CV'}</button>
-        <a {...linkProps('/?home')} className={item}><Home className="size-4 text-muted" aria-hidden />Home page</a>
         <button onClick={signOut} className={item}><LogOut className="size-4 text-muted" aria-hidden />Sign out</button>
       </div>
       <div className="border-t border-line px-4 py-3">
@@ -506,7 +505,7 @@ function AccountMenu({ user, hasProfile, onProfile, onSignedOut }: { user: User;
 
 function Logo() {
   return (
-    <a {...linkProps('/?home')} className="grid size-10 place-items-center rounded-xl border-2 border-dashed border-white/50 hover:border-white" title="Home page" aria-label="Sponsor Jobs home page">
+    <a {...linkProps('/app')} className="grid size-10 place-items-center rounded-xl border-2 border-dashed border-white/50 hover:border-white" title="Sponsor Jobs" aria-label="Sponsor Jobs dashboard">
       <span className="size-3 rounded-[3px] bg-white" />
     </a>
   )

@@ -43,7 +43,7 @@ export function ResetPage({ onAuthed }: { onAuthed: (u: User) => void }) {
   return (
     <main className="grid min-h-dvh place-items-center px-6 py-10">
       <div className="w-full max-w-[400px]">
-        <a {...linkProps('/')} aria-label="Sponsor Jobs home"><BrandMark size={40} /></a>
+        <a {...linkProps('/login')} aria-label="Sponsor Jobs home"><BrandMark size={40} /></a>
         <h1 className="mt-5 font-display text-[32px] font-extrabold tracking-[-0.03em]">Choose a new password</h1>
         {ready === 'checking' && <p className="mt-4 flex items-center gap-2 text-muted" aria-busy="true"><LoaderCircle className="size-4 animate-spin" aria-hidden />Checking your link…</p>}
         {ready === 'expired' && (
