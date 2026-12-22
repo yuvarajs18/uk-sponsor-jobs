@@ -12,3 +12,6 @@ supabase/.temp/
 supabase/.branches/
 .vercel/
 .DS_Store
+.vercel
+.env*
+!.env.example
