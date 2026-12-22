@@ -103,10 +103,7 @@ export default function App({ user, onSignedOut }: { user: User; onSignedOut: ()
           const mine = cs.filter(c => c.messages.length || c.id === cs[0].id)
           return [...mine, ...all.filter(s => !mine.some(c => c.id === s.id))]
         })
-        // Reopen the latest conversation, unless a search from the home page just started a new one.
-        if (!firstQuery.current && !new URLSearchParams(location.search).get('q') && all.length) {
-          setActiveId(id => (chatsRef.current.find(c => c.id === id)?.messages.length ? id : all[0].id))
-        }
+        // The dashboard always opens on Home with a fresh chat; past chats are under “Your chats”.
       } catch { /* offline or signed out: keep working, saving resumes on the next change */ }
       finally { if (alive) setChatsLoaded(true) }
     })()
@@ -482,7 +479,7 @@ function AccountMenu({ user, hasProfile, onProfile, onSignedOut }: { user: User;
       <p className="truncate px-4 pt-3 text-[13px] text-muted">{user.email}</p>
       <div className="py-2">
         <button onClick={onProfile} className={item}><UserRound className="size-4 text-muted" aria-hidden />{hasProfile ? 'Your profile and CV' : 'Add your CV'}</button>
-        <a {...linkProps('/')} className={item}><Home className="size-4 text-muted" aria-hidden />Home page</a>
+        <a {...linkProps('/?home')} className={item}><Home className="size-4 text-muted" aria-hidden />Home page</a>
         <button onClick={signOut} className={item}><LogOut className="size-4 text-muted" aria-hidden />Sign out</button>
       </div>
       <div className="border-t border-line px-4 py-3">
@@ -509,7 +506,7 @@ function AccountMenu({ user, hasProfile, onProfile, onSignedOut }: { user: User;
 
 function Logo() {
   return (
-    <a {...linkProps('/')} className="grid size-10 place-items-center rounded-xl border-2 border-dashed border-white/50 hover:border-white" title="Home page" aria-label="Sponsor Jobs home page">
+    <a {...linkProps('/?home')} className="grid size-10 place-items-center rounded-xl border-2 border-dashed border-white/50 hover:border-white" title="Home page" aria-label="Sponsor Jobs home page">
       <span className="size-3 rounded-[3px] bg-white" />
     </a>
   )

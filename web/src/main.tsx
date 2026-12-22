@@ -41,6 +41,7 @@ function Root() {
     if (user === undefined) return
     if (inApp && !user) navigate(`/login?next=${encodeURIComponent(path + search)}`, true)
     if ((path === '/login' || path === '/signup') && user) navigate('/app', true)
+    if (path === '/' && user && !search.includes('home')) navigate('/app', true)  // signed in: straight to your Home
   }, [user, path, search, inApp])
   useEffect(() => { if (path === '/') document.title = 'Sponsor Jobs: UK jobs from licensed visa sponsors' }, [path])
 
