@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sponsor jobs agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#18233f; --muted:#5a6478; --paper:#eef1f4; --sheet:#fff; --rule:#d5dae1; --rule-soft:#e6e9ee;
+  --blue:#1e4fd6; --blue-soft:#e7edfc; --green:#17734a; --red:#b42318; --grey-stamp:#6a7488;
+  --focus:#ffbf47;
+  --font:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r-sm:4px; --r-md:8px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#e7ebf3; --muted:#9aa4b8; --paper:#121826; --sheet:#1a2233; --rule:#2c3750; --rule-soft:#232c40;
+        --blue:#8aa8ff; --blue-soft:#22304f; --green:#4cc38a; --red:#ff7a6b; --grey-stamp:#8f99ad}
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;height:100vh;background:var(--paper);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- header ---------- */
+.top{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:22px 28px 18px;border-bottom:3px solid var(--ink);background:var(--sheet)}
+.top h1{margin:0;font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.top p{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:62ch}
+.btn{border:2px solid var(--ink);background:var(--ink);color:var(--sheet);padding:9px 16px;border-radius:var(--r-sm);font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{background:transparent;color:var(--ink)}
+.btn[disabled]{opacity:.55;cursor:progress}
+.btn.quiet{background:transparent;color:var(--ink);border-color:var(--rule)}
+.btn.quiet:hover{border-color:var(--ink)}
+
+/* ---------- layout ---------- */
+.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,380px) 1fr}
+.results{overflow:auto}
+@media (max-width:860px){body{height:auto;display:block}.app{grid-template-columns:1fr}.results{overflow:visible}.top{flex-direction:column;align-items:flex-start}}
+
+/* ---------- agent panel ---------- */
+.agent{background:var(--sheet);border-right:1px solid var(--rule);display:flex;flex-direction:column;min-height:0}
+@media (max-width:860px){.agent{max-height:80vh;border-right:0;border-bottom:1px solid var(--rule)}}
+.agent h2{font-size:15px;margin:0;padding:16px 20px 4px;font-weight:700}
+.agent .sub{margin:0;padding:0 20px 12px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--rule-soft)}
+.thread{flex:1;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.msg{flex:none;max-width:92%;font-size:15px;border:0}
+.msg.user{align-self:flex-end;background:var(--ink);color:var(--sheet);padding:8px 12px;border-radius:12px 12px 2px 12px}
+.msg.agent{align-self:flex-start;padding:2px 0 2px 12px;border-left:3px solid var(--blue)}
+.msg.agent.err{border-left-color:var(--red)}
+.msg .log{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
+.msg .log li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots::after{content:"";animation:dots 1.2s steps(4,end) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.suggest{display:flex;flex-wrap:wrap;gap:6px;padding:0 20px 10px}
+.suggest button{border:1px solid var(--rule);background:transparent;border-radius:99px;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--ink)}
+.suggest button:hover{border-color:var(--blue);color:var(--blue)}
+.ask{display:flex;gap:8px;padding:12px 20px 18px;border-top:1px solid var(--rule-soft)}
+.ask input{flex:1;min-width:0;border:2px solid var(--rule);border-radius:var(--r-sm);padding:9px 11px;background:var(--sheet)}
+.ask input:focus{border-color:var(--ink);outline:none}
+
+/* ---------- results ---------- */
+.results{padding:20px 28px 60px;min-width:0}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--blue-soft);color:var(--ink);border-radius:99px;padding:4px 6px 4px 12px;font-size:14px;font-weight:500}
+.chip button{border:0;background:transparent;cursor:pointer;width:22px;height:22px;border-radius:50%;line-height:1;font-size:16px;color:var(--muted)}
+.chip button:hover{background:var(--sheet);color:var(--ink)}
+.chip.all{background:transparent;border:1px dashed var(--rule);padding:4px 12px;color:var(--muted)}
+.clear{border:0;background:none;color:var(--blue);text-decoration:underline;cursor:pointer;font-size:14px;padding:4px 6px}
+details.add{position:relative}
+details.add summary{list-style:none;cursor:pointer;border:1px solid var(--rule);border-radius:99px;padding:4px 12px;font-size:14px;background:var(--sheet)}
+details.add summary::-webkit-details-marker{display:none}
+details.add[open] summary{border-color:var(--ink)}
+.panel{position:absolute;z-index:5;top:38px;left:0;width:min(560px,86vw);background:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-md);padding:16px;box-shadow:6px 6px 0 var(--rule)}
+.panel fieldset{border:0;padding:0;margin:0 0 14px}
+.panel legend{font-weight:700;font-size:14px;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;border:1px solid var(--rule);border-radius:var(--r-sm);padding:4px 8px;cursor:pointer}
+.opts label:has(input:checked){border-color:var(--blue);background:var(--blue-soft)}
+.opts small{color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row label{font-size:13.5px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.row input[type=text]{border:1px solid var(--rule);border-radius:var(--r-sm);padding:7px 9px;font-weight:400;background:var(--sheet)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;margin:12px 0}
+.panel .actions{display:flex;gap:8px;justify-content:flex-end}
+
+.summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;margin:22px 0 8px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.summary h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.summary span{color:var(--muted);font-size:14px}
+.find{margin-left:auto}
+.find input{border:1px solid var(--rule);border-radius:var(--r-sm);padding:6px 10px;width:220px;background:var(--sheet)}
+
+.jobs{list-style:none;margin:0;padding:0}
+.job{display:grid;grid-template-columns:1fr auto;gap:4px 24px;padding:18px 4px;border-bottom:1px solid var(--rule)}
+.job h3{margin:0;font-size:18px;line-height:1.3;font-weight:700}
+.job h3 a{color:var(--ink);text-decoration:none}
+.job h3 a:hover{color:var(--blue);text-decoration:underline}
+.who{margin:2px 0 0;font-size:15px}
+.who b{font-weight:600}
+.facts{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--muted)}
+.facts .type-intern,.facts .type-grad{color:var(--blue);font-weight:600}
+.snippet{grid-column:1/2;margin:8px 0 0;font-size:14.5px;color:var(--ink);max-width:76ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.links{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:14px;align-items:center}
+.links .apply{font-weight:700}
+.links button{border:0;background:none;color:var(--blue);cursor:pointer;padding:0;text-decoration:underline}
+.more{grid-column:1/-1;margin-top:12px;padding:14px 16px;background:var(--paper);border-radius:var(--r-md);font-size:14.5px}
+.more dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0 0 12px}
+.more dt{color:var(--muted)}
+.more dd{margin:0}
+.more pre{white-space:pre-wrap;font:inherit;margin:0;max-width:78ch;max-height:420px;overflow:auto}
+
+/* ---------- the visa stamp ---------- */
+.stamp{grid-row:1/3;grid-column:2;align-self:start;justify-self:end;
+  --c:var(--grey-stamp);color:var(--c);border:3px double var(--c);border-radius:6px;
+  padding:6px 10px 5px;text-align:center;line-height:1.05;transform:rotate(-7deg);
+  filter:url(#ink);min-width:112px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:12.5px;opacity:.9}
+.stamp small{display:block;font-size:9.5px;letter-spacing:.12em;font-weight:700;margin-top:3px;opacity:.85}
+.stamp.yes{--c:var(--green)}
+.stamp.no{--c:var(--red)}
+.stamp.unk{opacity:.6;font-size:11.5px}
+.landing .stamp{animation:thunk .38s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i) * 45ms)}
+@keyframes thunk{from{transform:rotate(-16deg) scale(1.8);opacity:0}to{transform:rotate(-7deg) scale(1);opacity:.9}}
+@media (prefers-reduced-motion:reduce){.landing .stamp{animation:none}.dots::after{animation:none;content:"..."}}
+@media (max-width:560px){.job{grid-template-columns:1fr}.stamp{grid-row:auto;grid-column:1;justify-self:start;transform:rotate(-3deg);margin-top:8px}.find{margin-left:0}.find input{width:100%}}
+
+.empty{padding:40px 0;max-width:56ch}
+.empty h3{margin:0 0 6px;font-size:18px}
+.empty p{margin:0 0 14px;color:var(--muted)}
+.note{margin-top:28px;font-size:13px;color:var(--muted);max-width:80ch}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/>
+    <feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
+</svg>
+
+<header class="top">
+  <div>
+    <h1>Sponsor jobs</h1>
+    <p id="tagline">UK jobs at employers licensed by the Home Office to sponsor visas.</p>
+  </div>
+  <button class="btn" id="refresh" type="button">Search job sites again</button>
+</header>
+
+<div class="app">
+  <aside class="agent" aria-label="Job agent">
+    <h2>Ask the agent</h2>
+    <p class="sub" id="engine">Describe the jobs you want. I'll set the filters, or search the job sites again.</p>
+    <div class="thread" id="thread" aria-live="polite"></div>
+    <div class="suggest" id="suggest">
+      <button type="button">AI and DevOps internships in London</button>
+      <button type="button">Graduate data roles that sponsor visas</button>
+      <button type="button">Python backend jobs, no senior roles</button>
+      <button type="button">Search again for cloud jobs in Manchester</button>
+    </div>
+    <form class="ask" id="ask">
+      <label class="visually-hidden" for="q">What jobs are you looking for?</label>
+      <input id="q" autocomplete="off" placeholder="e.g. machine learning internships in Cambridge">
+      <button class="btn" type="submit">Ask</button>
+    </form>
+  </aside>
+
+  <main class="results">
+    <div class="filters" id="filters" aria-label="Active filters"></div>
+
+    <div class="summary">
+      <h2 id="count">Loading jobs</h2>
+      <span id="counts"></span>
+      <label class="find"><span class="visually-hidden">Search within these results</span>
+        <input id="find" type="search" placeholder="Search within results"></label>
+    </div>
+
+    <ol class="jobs" id="jobs"></ol>
+    <p class="note">Being on the sponsor register means the employer <em>can</em> sponsor a visa, not that it will for every role. The stamp shows what each advert says. Confirm with the employer before you apply.</p>
+  </main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const EMPTY = {categories:[], job_types:[], locations:[], keywords:[], exclude:[], hide_no_sponsorship:false};
+let filters = JSON.parse(sessionStorage.getItem("filters") || "null") || {...EMPTY};
+let META = null, findTimer = null, polling = null;
+
+async function api(path, body){
+  const r = await fetch(path, body === undefined ? {} :
+    {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const data = await r.json().catch(() => ({error:`The server replied with ${r.status}.`}));
+  if (!r.ok) throw new Error(data.error || `The server replied with ${r.status}.`);
+  return data;
+}
+
+/* ---------------- chat ---------------- */
+const history = JSON.parse(sessionStorage.getItem("chat") || "[]");
+function addMsg(role, html, cls=""){
+  const el = document.createElement("div");
+  el.className = `msg ${role} ${cls}`;
+  el.innerHTML = html;
+  $("#thread").append(el);
+  $("#thread").scrollTop = $("#thread").scrollHeight;
+  return el;
+}
+function remember(role, html, cls=""){
+  history.push({role, html, cls});
+  sessionStorage.setItem("chat", JSON.stringify(history.slice(-40)));
+}
+function say(role, html, cls=""){ remember(role, html, cls); return addMsg(role, html, cls); }
+
+addMsg("agent", "Hi. I collect jobs from company career pages and job sites, and keep only those at employers licensed to sponsor visas. Tell me what you're looking for.");
+history.forEach(m => addMsg(m.role, m.html, m.cls));
+
+async function ask(text){
+  say("user", esc(text));
+  $("#q").value = "";
+  const pending = addMsg("agent", '<span class="dots">Looking</span>');
+  try {
+    const d = await api("/api/ask", {text});
+    pending.remove();
+    if (d.error && !d.jobs){ say("agent", esc(d.error), "err"); return; }
+    if (d.jobs){ filters = d.filters; save(); show(d, true); }
+    say("agent", esc(d.reply));
+    $("#engine").textContent = d.engine === "claude"
+      ? "Understanding your requests with Claude."
+      : "Understanding your requests with built-in rules. Sign in to Claude for smarter answers.";
+    if (d.action === "update") watchUpdate();
+  } catch (e){ pending.remove(); say("agent", esc(e.message), "err"); }
+}
+$("#ask").addEventListener("submit", e => { e.preventDefault(); const t = $("#q").value.trim(); if (t) ask(t); });
+$("#suggest").addEventListener("click", e => { if (e.target.matches("button")) ask(e.target.textContent); });
+
+/* ---------------- fresh search (update) ---------------- */
+$("#refresh").addEventListener("click", async () => {
+  say("user", "Search job sites again" + (isFiltered() ? " with these filters" : ""));
+  try { await api("/api/update", {filters}); watchUpdate(); }
+  catch (e){ say("agent", esc(e.message), "err"); }
+});
+
+function watchUpdate(){
+  if (polling) return;
+  $("#refresh").disabled = true;
+  const box = addMsg("agent", '<span class="dots">Searching</span><ul class="log"></ul>');
+  polling = setInterval(async () => {
+    let s;
+    try { s = await api("/api/status"); } catch { return; }
+    box.querySelector(".log").innerHTML = s.log.slice(-4).map(l => `<li title="${esc(l)}">${esc(l)}</li>`).join("");
+    if (s.running) return;
+    clearInterval(polling); polling = null; $("#refresh").disabled = false; box.remove();
+    if (s.error){ say("agent", "The search stopped: " + esc(s.error), "err"); return; }
+    const r = s.result || {};
+    const kept = r.at_sponsors ?? 0;
+    let msg = `Search finished. Checked ${num(r.fetched)} listings. `
+      + (kept ? `${num(kept)} match your filters at licensed sponsors` + (r.new ? `, ${num(r.new)} of them new.` : ", none new since last time.")
+              : "None match your filters right now. Try removing a filter, or add Adzuna and Reed keys to search more job sites.");
+    if (r.closed) msg += ` ${num(r.closed)} jobs were taken down and removed.`;
+    if (r.emailed) msg += ` Emailed you ${num(r.emailed)} new jobs.`;
+    if (r.errors) msg += ` ${r.errors} source${r.errors > 1 ? "s" : ""} failed; the rest worked.`;
+    say("agent", esc(msg));
+    loadMeta(); load(true);
+  }, 1500);
+}
+const num = n => (n ?? 0).toLocaleString("en-GB");
+
+/* ---------------- filters ---------------- */
+const isFiltered = () => Object.entries(filters).some(([k, v]) => Array.isArray(v) ? v.length : v);
+function save(){ sessionStorage.setItem("filters", JSON.stringify(filters)); }
+
+function renderChips(){
+  const chips = [];
+  const chip = (label, key, val) => chips.push(
+    `<span class="chip">${esc(label)}<button type="button" aria-label="Remove ${esc(label)}" data-k="${key}" data-v="${esc(val)}">×</button></span>`);
+  filters.categories.forEach(c => chip(c, "categories", c));
+  filters.job_types.forEach(t => chip(t, "job_types", t));
+  filters.locations.forEach(l => chip(l[0].toUpperCase() + l.slice(1), "locations", l));
+  filters.keywords.forEach(k => chip(`Mentions ${k}`, "keywords", k));
+  filters.exclude.forEach(x => chip(`No ${x} roles`, "exclude", x));
+  if (filters.hide_no_sponsorship) chip("Hide adverts that refuse sponsorship", "hide_no_sponsorship", "");
+  $("#filters").innerHTML = (chips.length ? chips.join("") : `<span class="chip all">All jobs</span>`) + addPanel()
+    + (chips.length ? `<button class="clear" type="button" id="clear">Clear filters</button>` : "");
+}
+$("#filters").addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]");
+  if (b){
+    const k = b.dataset.k;
+    if (k === "hide_no_sponsorship") filters.hide_no_sponsorship = false;
+    else filters[k] = filters[k].filter(v => v !== b.dataset.v);
+    save(); load();
+  }
+  if (e.target.id === "clear"){ filters = {...EMPTY}; save(); load(); }
+});
+
+function addPanel(){
+  if (!META) return "";
+  const box = (name, list, key) => list.filter(o => o.count || filters[key].includes(o.name)).map(o =>
+    `<label><input type="checkbox" name="${key}" value="${esc(o.name)}" ${filters[key].includes(o.name) ? "checked" : ""}>${esc(o.name)} <small>${o.count}</small></label>`).join("");
+  return `<details class="add"><summary>Change filters</summary><form class="panel" id="panel">
+    <fieldset><legend>Field</legend><div class="opts">${box("Field", META.categories, "categories")}</div></fieldset>
+    <fieldset><legend>Type of job</legend><div class="opts">${box("Type", META.job_types, "job_types")}</div></fieldset>
+    <div class="row">
+      <label>Locations<input type="text" name="locations" value="${esc(filters.locations.join(", "))}" placeholder="london, remote"></label>
+      <label>Must mention<input type="text" name="keywords" value="${esc(filters.keywords.join(", "))}" placeholder="python, kubernetes"></label>
+      <label>Skip titles with<input type="text" name="exclude" value="${esc(filters.exclude.join(", "))}" placeholder="senior, director"></label>
+    </div>
+    <label class="toggle"><input type="checkbox" name="hide_no_sponsorship" ${filters.hide_no_sponsorship ? "checked" : ""}> Hide adverts that say they won't sponsor a visa</label>
+    <div class="actions"><button class="btn quiet" type="button" id="cancel">Cancel</button><button class="btn" type="submit">Apply filters</button></div>
+  </form></details>`;
+}
+document.addEventListener("submit", e => {
+  if (e.target.id !== "panel") return;
+  e.preventDefault();
+  const f = new FormData(e.target), list = n => String(f.get(n) || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+  filters = {categories:f.getAll("categories"), job_types:f.getAll("job_types"), locations:list("locations"),
+             keywords:list("keywords"), exclude:list("exclude"), hide_no_sponsorship:f.has("hide_no_sponsorship")};
+  save(); load(true);
+});
+document.addEventListener("click", e => { if (e.target.id === "cancel") e.target.closest("details").open = false; });
+
+/* ---------------- jobs ---------------- */
+async function load(animate=false){
+  renderChips();
+  try { show(await api("/api/jobs", {filters, text:$("#find").value.trim()}), animate); }
+  catch (e){ $("#count").textContent = "Couldn't load jobs"; $("#jobs").innerHTML = `<li class="empty"><p>${esc(e.message)}</p></li>`; }
+}
+$("#find").addEventListener("input", () => { clearTimeout(findTimer); findTimer = setTimeout(() => load(), 250); });
+
+function stamp(sig){
+  if (sig === "Mentions sponsorship") return `<div class="stamp yes" aria-label="Advert says it sponsors visas">Sponsors visas<small>per advert</small></div>`;
+  if (sig === "Says NO sponsorship") return `<div class="stamp no" aria-label="Advert says it won't sponsor">No sponsorship<small>per advert</small></div>`;
+  return `<div class="stamp unk" aria-label="Advert doesn't mention sponsorship">Licensed sponsor<small>advert silent</small></div>`;
+}
+
+function show(d, animate){
+  renderChips();
+  $("#count").textContent = `${num(d.total)} ${d.total === 1 ? "job" : "jobs"}`;
+  const c = d.counts, bits = [`at ${num(c.companies)} ${c.companies === 1 ? "employer" : "employers"}`];
+  if (c.sponsor_yes) bits.push(`${num(c.sponsor_yes)} ${c.sponsor_yes === 1 ? "says it sponsors" : "say they sponsor"}`);
+  if (c.sponsor_no) bits.push(`${num(c.sponsor_no)} ${c.sponsor_no === 1 ? "says it won't" : "say they won't"}`);
+  if (c.with_email) bits.push(`${num(c.with_email)} with an email to apply`);
+  $("#counts").textContent = d.total ? bits.join(", ") : "";
+
+  const list = $("#jobs");
+  list.classList.toggle("landing", !!animate && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (!d.jobs.length){
+    list.innerHTML = `<li class="empty"><h3>No jobs match these filters yet</h3>
+      <p>${num(d.total_open)} open jobs have been collected so far. Search the job sites again to look for new listings, or remove a filter.</p>
+      <button class="btn" type="button" onclick="document.getElementById('refresh').click()">Search job sites again</button></li>`;
+    return;
+  }
+  list.innerHTML = d.jobs.map((j, i) => {
+    const type = j.job_type === "Internship" ? "type-intern" : j.job_type === "Graduate" ? "type-grad" : "";
+    return `<li class="job" style="--i:${Math.min(i, 20)}" data-id="${esc(j.id)}">
+      <div>
+        <h3><a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a></h3>
+        <p class="who"><b>${esc(j.company)}</b>, ${esc(j.location || "Location not given")}</p>
+        <p class="facts"><span class="${type}">${esc(j.job_type)}</span><span>${esc(j.category)}</span>${j.salary ? `<span>${esc(j.salary)}</span>` : ""}</p>
+      </div>
+      ${stamp(j.sponsorship_signal)}
+      ${j.snippet ? `<p class="snippet">${esc(j.snippet)}</p>` : ""}
+      <div class="links">
+        <a class="apply" href="${esc(j.url)}" target="_blank" rel="noopener">Apply on ${esc(host(j.url))}</a>
+        ${j.emails.map(e => `<a href="mailto:${esc(e)}?subject=${encodeURIComponent("Application: " + j.title)}">Email ${esc(e)}</a>`).join("")}
+        <button type="button" class="details" aria-expanded="false">Read full description</button>
+      </div>
+    </li>`;
+  }).join("") + (d.total > d.jobs.length ? `<li class="empty"><p>Showing the first ${d.jobs.length}. Add a filter to narrow the list.</p></li>` : "");
+}
+const host = u => { try { return new URL(u).hostname.replace(/^www\.|^jobs\.|^job-boards\./, ""); } catch { return "the employer's site"; } };
+
+$("#jobs").addEventListener("click", async e => {
+  const b = e.target.closest("button.details");
+  if (!b) return;
+  const li = b.closest(".job"), open = li.querySelector(".more");
+  if (open){ open.remove(); b.textContent = "Read full description"; b.setAttribute("aria-expanded", "false"); return; }
+  b.textContent = "Loading…";
+  try {
+    const j = await api("/api/job?id=" + encodeURIComponent(li.dataset.id));
+    const div = document.createElement("div");
+    div.className = "more";
+    div.innerHTML = `<dl>
+        <dt>Registered sponsor</dt><dd>${esc(j.sponsor_name)}${j.sponsor_town ? ", " + esc(j.sponsor_town) : ""}</dd>
+        <dt>Visa routes</dt><dd>${esc(j.sponsor_routes)}</dd>
+        <dt>Licence</dt><dd>${esc(j.sponsor_rating)}</dd>
+        ${j.ai_skills.length ? `<dt>Key skills</dt><dd>${esc(j.ai_skills.join(", "))}</dd>` : ""}
+        ${j.emails.length ? `<dt>Apply by email</dt><dd>${j.emails.map(e => `<a href="mailto:${esc(e)}">${esc(e)}</a>`).join(", ")}</dd>` : ""}
+        <dt>First seen</dt><dd>${esc((j.first_seen || "").slice(0, 10))}</dd>
+      </dl><pre>${esc(j.description || "No description was provided.")}</pre>`;
+    li.append(div);
+    b.textContent = "Hide description"; b.setAttribute("aria-expanded", "true");
+  } catch (err){ b.textContent = "Couldn't load. Try again"; }
+});
+
+/* ---------------- meta ---------------- */
+async function loadMeta(){
+  try {
+    META = await api("/api/meta");
+    const reg = META.register_release ? new Date(META.register_release).toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"}) : "";
+    const src = [`${META.sources.boards} company career pages`];
+    src.push(META.sources.adzuna ? "Adzuna" : "Adzuna (add a key to turn on)");
+    src.push(META.sources.reed ? "Reed" : "Reed (add a key to turn on)");
+    $("#tagline").textContent = `UK jobs at employers licensed by the Home Office to sponsor visas${reg ? `, checked against the register of ${reg}` : ""}. Sources: ${src.join(", ")}.`;
+    renderChips();
+  } catch {}
+}
+
+loadMeta().then(() => load(true));
+api("/api/status").then(s => { if (s.running) watchUpdate(); }).catch(() => {});
+</script>
+</body>
+</html>

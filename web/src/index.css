@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@source "./";
+
+/* Light, calm and clear. Passport navy for the rail and ink, one bright blue for actions,
+   green and red only for what an advert says about sponsorship. */
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --color-paper: #f4f6fb;
+  --color-surface: #ffffff;
+  --color-ink: #0e1630;
+  --color-muted: #5b6477;
+  --color-line: #e4e8f0;
+  --color-line-strong: #cfd6e3;
+  --color-navy: #0f1b3d;
+  --color-navy-2: #1b2a55;
+  --color-accent: #3d63ff;
+  --color-accent-soft: #eaefff;
+  --color-yes: #0e8a5f;
+  --color-yes-soft: #e3f6ee;
+  --color-no: #c4320a;
+  --color-no-soft: #fdeee8;
+  --color-unk: #5b6477;
+  --color-mark: #fff1b8;
+  --color-warn: #b45309;
+  --color-warn-soft: #fef3c7;
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --shadow-card: 0 1px 2px rgb(14 22 48 / 0.04), 0 4px 16px -8px rgb(14 22 48 / 0.12);
+  --shadow-pop: 0 12px 40px -12px rgb(14 22 48 / 0.35);
+}
+
+@layer base {
+  html, body, #root { height: 100%; overflow: hidden; }
+  html { color-scheme: light; }
+  body { @apply bg-paper text-ink font-sans antialiased; font-size: 15px; }
+  h1, h2, h3, .font-display { font-family: var(--font-display); }
+  :focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--color-accent-soft); }
+}
+
+/* The visa stamp: used once, at the top of a job's details. */
+.stamp {
+  color: var(--stamp);
+  border: 3px double var(--stamp);
+  border-radius: 6px;
+  transform: rotate(-6deg);
+  filter: url(#ink);
+  letter-spacing: 0.06em;
+}
+.stamp-land { animation: thunk 0.36s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes thunk { from { transform: rotate(-16deg) scale(1.8); opacity: 0 } to { transform: rotate(-6deg) scale(1); opacity: 1 } }
+
+.slide-in { animation: slide 0.28s var(--ease-snappy) both; }
+@keyframes slide { from { transform: translateX(24px); opacity: 0 } to { transform: none; opacity: 1 } }
+.rise { animation: rise 0.32s var(--ease-snappy) both; }
+@keyframes rise { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .stamp-land, .slide-in, .rise { animation: none } }
+
+.leaflet-container { font: inherit; background: #dfe6f2; }
+.map-tiles { filter: saturate(0.55) contrast(0.98) brightness(1.02); }
+.leaflet-popup-content { margin: 10px 12px; font-size: 13px; }
+
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+
+/* Landing hero: a visa page. Fine guilloche-like lines in navy on warm white. */
+.visa-paper {
+  background-color: #fffdf8;
+  background-image:
+    repeating-radial-gradient(circle at 100% 0%, rgb(15 27 61 / 0.045) 0 1px, transparent 1px 9px),
+    repeating-radial-gradient(circle at 0% 100%, rgb(61 99 255 / 0.04) 0 1px, transparent 1px 11px);
+}
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+/* Text fields show focus with their own border and glow. */
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }

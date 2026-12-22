@@ -1,0 +1,14 @@
+.env
+.venv/
+data/
+output/
+__pycache__/
+*.log
+.env.*
+!.env.example
+node_modules/
+agent/static/app/
+supabase/.temp/
+supabase/.branches/
+.vercel/
+.DS_Store

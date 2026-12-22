@@ -1,0 +1,213 @@
+# UK visa-sponsor job agent: settings.
+# API keys and email passwords go in .env (copy .env.example), never here.
+
+[search]
+# Keywords sent to Adzuna and Reed. Each term costs 1 request per page.
+terms = [
+  # AI / data
+  "machine learning engineer", "AI engineer", "data scientist", "LLM", "MLOps", "computer vision",
+  "data engineer", "data analyst",
+  # DevOps / cloud
+  "devops engineer", "site reliability engineer", "cloud engineer", "platform engineer", "kubernetes",
+  # Software
+  "software engineer", "backend developer", "frontend developer", "full stack developer",
+  "python developer", "java developer", ".NET developer", "mobile developer",
+  # Other tech
+  "cyber security", "QA automation engineer", "embedded software engineer", "network engineer",
+  "blockchain developer", "product manager",
+  # Early careers
+  "internship", "graduate software", "graduate scheme", "placement year", "summer internship",
+  "technology apprenticeship",
+]
+pages_per_term = 2              # Adzuna: 50 jobs/page, Reed: 100 jobs/page
+max_days_old = 30
+reed_full_descriptions = true   # one extra Reed request per sponsor job, for the full text
+
+[filters]
+# Applied WHILE searching: job-site searches use only matching terms (and the location),
+# and non-matching jobs are dropped before they are stored, emailed or exported.
+# Leave a list empty for "everything". Short names work ("ai", "devops", "intern").
+# Command-line flags override these for one run: run.py update -c ai -t internship -l london
+categories = []        # e.g. ["ai", "devops", "data", "software"]   (run.py categories lists them)
+job_types = []         # e.g. ["internship", "graduate"]  (internship, graduate, apprenticeship, full-time, contract, part-time)
+locations = []        # e.g. ["london", "manchester", "remote"]
+keywords = []          # any of these must appear in title/description, e.g. ["python", "kubernetes"]
+exclude = []           # skip titles containing these, e.g. ["senior", "principal", "director"]
+hide_no_sponsorship = false   # drop ads that say "unable to provide visa sponsorship"
+# Keep only employers licensed for routes that can hire you as a worker.
+skilled_worker_only = true
+
+[ai]
+# Claude writes a summary, skills, seniority and reads the sponsorship wording for new jobs.
+# Needs `ant auth login` or ANTHROPIC_API_KEY; skipped automatically otherwise.
+enabled = true
+max_jobs_per_run = 200
+
+[email]
+# Digest of new jobs after each update. Leave empty for all categories.
+categories = []
+
+# When a company's name in job ads doesn't obviously match its registered name.
+# "Name in ads" = "Exact name in the sponsor register"
+[aliases]
+"Wise" = "Wise Payments Limited"
+"Stripe" = "Stripe Payments UK Ltd"
+"Datadog" = "Datadog Ireland Limited"
+"Elastic" = "Elasticsearch Limited"
+"Paddle" = "Paddle.com Market Limited"
+"Improbable" = "Improbable Worlds Ltd"
+"Tide" = "Tide Platform Ltd"
+"Amazon" = "Amazon UK Services Ltd"
+"Amazon Web Services" = "Amazon UK Services Ltd"
+"Meta" = "Facebook UK"
+"Sainsbury's" = "J Sainsbury Plc"
+"Bosch Group" = "Robert Bosch Ltd"
+"Ubisoft" = "Ubisoft Reflections Ltd"
+
+# Company career boards (Greenhouse / Lever / Ashby) read directly: full descriptions, no API key.
+# `python run.py discover` adds more automatically to data/boards.json.
+[[boards]]
+platform = "greenhouse"
+slug = "monzo"
+company = "Monzo"
+[[boards]]
+platform = "greenhouse"
+slug = "gocardless"
+company = "GoCardless"
+[[boards]]
+platform = "greenhouse"
+slug = "anthropic"
+company = "Anthropic"
+[[boards]]
+platform = "ashby"
+slug = "wayve"
+company = "Wayve"
+[[boards]]
+platform = "greenhouse"
+slug = "wise"
+company = "Wise"
+[[boards]]
+platform = "greenhouse"
+slug = "tide"
+company = "Tide"
+[[boards]]
+platform = "ashby"
+slug = "synthesia"
+company = "Synthesia"
+[[boards]]
+platform = "ashby"
+slug = "elevenlabs"
+company = "ElevenLabs"
+[[boards]]
+platform = "greenhouse"
+slug = "deliveroo"
+company = "Deliveroo"
+[[boards]]
+platform = "lever"
+slug = "palantir"
+company = "Palantir"
+[[boards]]
+platform = "greenhouse"
+slug = "cloudflare"
+company = "Cloudflare"
+[[boards]]
+platform = "greenhouse"
+slug = "datadog"
+company = "Datadog"
+[[boards]]
+platform = "greenhouse"
+slug = "stripe"
+company = "Stripe"
+[[boards]]
+platform = "ashby"
+slug = "snyk"
+company = "Snyk"
+[[boards]]
+platform = "ashby"
+slug = "faculty"
+company = "Faculty"
+[[boards]]
+platform = "greenhouse"
+slug = "polyai"
+company = "PolyAI"
+[[boards]]
+platform = "greenhouse"
+slug = "twilio"
+company = "Twilio"
+[[boards]]
+platform = "greenhouse"
+slug = "mongodb"
+company = "MongoDB"
+[[boards]]
+platform = "greenhouse"
+slug = "elastic"
+company = "Elastic"
+[[boards]]
+platform = "lever"
+slug = "zopa"
+company = "Zopa"
+[[boards]]
+platform = "ashby"
+slug = "oaknorth"
+company = "OakNorth"
+[[boards]]
+platform = "ashby"
+slug = "marshmallow"
+company = "Marshmallow"
+[[boards]]
+platform = "ashby"
+slug = "truelayer"
+company = "TrueLayer"
+[[boards]]
+platform = "greenhouse"
+slug = "form3"
+company = "Form3"
+[[boards]]
+platform = "ashby"
+slug = "multiverse"
+company = "Multiverse"
+[[boards]]
+platform = "greenhouse"
+slug = "graphcore"
+company = "Graphcore"
+[[boards]]
+platform = "ashby"
+slug = "quantexa"
+company = "Quantexa"
+[[boards]]
+platform = "greenhouse"
+slug = "sumup"
+company = "SumUp"
+[[boards]]
+platform = "ashby"
+slug = "cohere"
+company = "Cohere"
+[[boards]]
+platform = "ashby"
+slug = "openai"
+company = "OpenAI"
+[[boards]]
+platform = "ashby"
+slug = "perplexity"
+company = "Perplexity"
+[[boards]]
+platform = "greenhouse"
+slug = "isomorphiclabs"
+company = "Isomorphic Labs"
+# SmartRecruiters / Workable: big UK employers outside tech too
+[[boards]]
+platform = "smartrecruiters"
+slug = "Experian"
+company = "Experian"
+[[boards]]
+platform = "smartrecruiters"
+slug = "BoschGroup"
+company = ""
+[[boards]]
+platform = "smartrecruiters"
+slug = "Wise"
+company = "Wise"
+[[boards]]
+platform = "smartrecruiters"
+slug = "Ubisoft2"
+company = ""
