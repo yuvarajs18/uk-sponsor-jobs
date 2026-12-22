@@ -13,10 +13,14 @@ const EXAMPLES = ['Data internships near Manchester', 'Graduate software roles',
 export function Landing({ user }: { user: User | null }) {
   const [ov, setOv] = useState<Overview | null>(null)
   const [preview, setPreview] = useState<Preview | null>(null)
+  const [previewFailed, setPreviewFailed] = useState(false)
   const [q, setQ] = useState('')
   useEffect(() => {
     api.overview().then(setOv).catch(() => {})
-    auth.preview().then(setPreview).catch(() => {})
+    const load = (tries: number) => auth.preview().then(setPreview).catch(() => {
+      if (tries > 0) setTimeout(() => load(tries - 1), 3000); else setPreviewFailed(true)
+    })
+    load(2)
   }, [])
 
   const start = (text: string) => {
@@ -79,7 +83,7 @@ export function Landing({ user }: { user: User | null }) {
             </dl>
           </div>
 
-          <VisaPage preview={preview} />
+          <VisaPage preview={preview} failed={previewFailed} />
         </section>
 
         {/* ---------------- how it works: a real sequence */}
@@ -162,7 +166,7 @@ export function Landing({ user }: { user: User | null }) {
 }
 
 /** The signature moment: real jobs on a visa page, each stamped in turn. */
-function VisaPage({ preview }: { preview: Preview | null }) {
+function VisaPage({ preview, failed }: { preview: Preview | null; failed: boolean }) {
   const jobs = preview?.jobs ?? []
   return (
     <div className="relative isolate">
@@ -171,7 +175,13 @@ function VisaPage({ preview }: { preview: Preview | null }) {
           <p className="font-display text-[15px] font-bold text-navy">Open right now</p>
           <p className="text-[12.5px] tabular-nums text-muted">{preview ? `${preview.total.toLocaleString('en-GB')} jobs` : ''}</p>
         </div>
-        <ul className="mt-2">
+        {failed && !preview ? (
+          <p className="py-10 text-center text-[14.5px] leading-relaxed text-muted">
+            Jobs couldn’t load just now.<br />Refresh the page, or <a href="/login" className="font-semibold text-accent hover:underline">sign in</a> to search them.
+          </p>
+        ) : preview && !jobs.length ? (
+          <p className="py-10 text-center text-[14.5px] text-muted">The first job search is still running. Check back in a few minutes.</p>
+        ) : <ul className="mt-2">
           {(jobs.length ? jobs.slice(0, 4) : Array.from({ length: 4 }, () => null)).map((j, i) => (
             <li key={j?.id ?? i} className="flex items-center gap-3 border-b border-dashed border-navy/15 py-3.5 last:border-b-0">
               {j ? <>
@@ -184,7 +194,7 @@ function VisaPage({ preview }: { preview: Preview | null }) {
               </> : <div className="h-[38px] w-full animate-pulse rounded-lg bg-navy/5" />}
             </li>
           ))}
-        </ul>
+        </ul>}
       </div>
       <div aria-hidden className="absolute -bottom-5 -left-5 -z-10 h-full w-full rounded-[28px] bg-accent-soft" />
     </div>

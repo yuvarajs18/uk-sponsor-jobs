@@ -536,6 +536,16 @@ class Handler(BaseHTTPRequestHandler):
         import uuid
         ref = uuid.uuid4().hex[:8]
         log.exception("%s %s failed (ref %s)", self.command, path, ref)
+        try:  # also straight to a file of its own, so a reference can always be looked up
+            import traceback
+            from datetime import datetime
+            errlog = pipeline.ROOT / "output" / "errors.log"
+            if not os.getenv("VERCEL"):
+                errlog.parent.mkdir(exist_ok=True)
+                with errlog.open("a") as fh:
+                    fh.write(f"--- {datetime.now():%Y-%m-%d %H:%M:%S} ref {ref}: {self.command} {path}\n{traceback.format_exc()}\n")
+        except OSError:
+            pass
         try:
             self._json({"error": f"{GENERIC_ERROR} (Reference {ref}.)"}, 500)
         except OSError:
