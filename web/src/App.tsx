@@ -43,7 +43,7 @@ const STARTERS = [
   'Roles mentioning PyTorch or computer vision',
   'Which jobs fit my CV best?',
 ]
-const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'Up late?' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening' }
+const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening' }
 const jobsOf = (m?: Message) => (m?.blocks ?? []).filter((b): b is JobsBlock => b.type === 'jobs' && b.total > 0)
 
 export default function App({ user, onSignedOut }: { user: User; onSignedOut: () => void }) {
