@@ -1,0 +1,11 @@
+# Upload only what the site needs. Everything else (data/, output/, .env files, tests) stays on this computer.
+/*
+!api
+!agent
+!web
+!config.toml
+!requirements.txt
+!vercel.json
+!.python-version
+agent/static/app
+web/node_modules
