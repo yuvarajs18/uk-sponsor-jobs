@@ -12,8 +12,8 @@
     }
   },
   "redirects": [
-    { "source": "/(blog|articles|news|insights|learn|resources)/?", "destination": "/guides", "permanent": false },
-    { "source": "/(contact|contact-us|about-us|company)/?", "destination": "/about", "permanent": false }
+    { "source": "/(blog|articles|news|insights|learn|resources){/}?", "destination": "/guides", "permanent": false },
+    { "source": "/(contact|contact-us|about-us|company){/}?", "destination": "/about", "permanent": false }
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
