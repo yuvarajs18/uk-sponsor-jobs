@@ -15,3 +15,6 @@ supabase/.branches/
 .vercel
 .env*
 !.env.example
+
+# Build step output (web/prerender.mjs)
+web/.prerender/

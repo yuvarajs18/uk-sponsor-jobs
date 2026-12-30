@@ -30,7 +30,7 @@ log = logging.getLogger(__name__)
 STATIC = Path(__file__).parent / "static"
 APP = STATIC / "app"  # built React app (cd web && npm run build)
 TYPES = {".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
-         ".woff2": "font/woff2", ".json": "application/json", ".html": "text/html; charset=utf-8", ".ico": "image/x-icon"}
+         ".woff2": "font/woff2", ".json": "application/json", ".html": "text/html; charset=utf-8", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml"}
 LIST_FIELDS = ("id", "title", "company", "location", "salary", "url", "category", "job_type",
                "sponsorship_signal", "sponsor_name", "sponsor_routes", "emails", "ai_summary",
                "source", "posted_at", "first_seen")
@@ -424,7 +424,9 @@ class Handler(BaseHTTPRequestHandler):
     sys_version = ""
     protocol_version = "HTTP/1.1"
     timeout = 30  # seconds a client may take to send its request (stops slow-drip connections)
-    PAGES = ("/", "/login", "/signup", "/reset", "/app")
+    PAGES = ("/login", "/signup", "/reset", "/app")  # drawn in the browser from app.html
+    PUBLIC_PAGES = re.compile(r"/(?:about|guides(?:/[a-z0-9-]+)?)?/?")  # built as HTML by web/prerender.mjs
+    PUBLIC_FILES = ("/robots.txt", "/sitemap.xml", "/og.png", "/logo.png")
     PUBLIC_API = ("/api/overview", "/api/auth/me", "/api/preview", "/api/config")
     user: dict | None = None
     _set_cookie: str | None = None
@@ -574,10 +576,19 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/auth/me":
                 return self._json({"user": self._auth()})
             if u.path in self.PAGES or u.path.startswith("/app/"):
-                page = APP / "index.html"
+                page = APP / "app.html"
                 if not page.exists():
                     return self._send(b"The web app isn't built yet: cd web && npm run build", "text/plain; charset=utf-8", 503)
                 return self._send(page.read_bytes(), "text/html; charset=utf-8")
+            if self.PUBLIC_PAGES.fullmatch(u.path):
+                page = APP / u.path.strip("/") / "index.html"
+                if page.is_file():
+                    return self._send(page.read_bytes(), "text/html; charset=utf-8")
+                if u.path == "/":
+                    return self._send(b"The web app isn't built yet: cd web && npm run build", "text/plain; charset=utf-8", 503)
+            if u.path in self.PUBLIC_FILES and (APP / u.path[1:]).is_file():
+                f = APP / u.path[1:]
+                return self._send(f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
             if u.path.startswith("/assets/"):
                 f = (APP / u.path.lstrip("/")).resolve()
                 if APP.resolve() in f.parents and f.is_file():

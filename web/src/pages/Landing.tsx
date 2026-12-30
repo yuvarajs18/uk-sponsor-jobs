@@ -1,10 +1,12 @@
-import { ArrowRight, BellRing, Check, ChevronDown, FileText, MapPin, MousePointer2, Search, ShieldCheck } from 'lucide-react'
+import { ArrowRight, BellRing, Check, ChevronDown, FileText, MapPin, MousePointer2, Search } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { api, auth, placeOf, type Overview } from '../api'
 import { Monogram } from '../components/JobCard'
 import { InkFilter, Stamp } from '../components/Stamp'
 import { linkProps, navigate } from '../router'
-import { BrandMark } from './Brand'
+import { FAQ } from '../site'
+import { SiteFooter, SiteHeader } from './Frame'
+import { GuideList } from './Guides'
 
 type Preview = Awaited<ReturnType<typeof auth.preview>>
 
@@ -21,13 +23,6 @@ const STAMPS = [
   { s: 'Mentions sponsorship', t: 'The advert mentions sponsorship', d: 'It says visa sponsorship is available. Start with these.' },
   { s: 'Not mentioned', t: 'The advert doesn’t say', d: 'The employer holds a licence, but the advert is silent. It’s fine to ask the recruiter before you apply.' },
   { s: 'Says NO sponsorship', t: 'The advert rules it out', d: 'It says this role can’t be sponsored. Hide these and save yourself the application.' },
-]
-
-const FAQ = [
-  { q: 'Does a licensed employer have to sponsor me?', a: 'No. A licence means the employer is able to sponsor workers, not that it will for every role. That’s why each job also shows what its own advert says.' },
-  { q: 'Where do the jobs come from?', a: 'From employers’ own career boards. We match each employer against the Home Office register of licensed sponsors and leave out the ones that aren’t on it.' },
-  { q: 'How do I apply?', a: 'On the employer’s own site. Each job links to the original advert, and shows an application email if the advert gives one.' },
-  { q: 'What happens to my CV?', a: 'It’s kept in your account and used to work out your match scores. Only you can see it, and you can delete your account at any time.' },
 ]
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -95,19 +90,7 @@ export function Landing() {
       <InkFilter />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
 
-      <header className="sticky top-0 z-30 bg-navy text-white">
-        <div className="mx-auto flex max-w-6xl items-center gap-2 px-5 py-3.5">
-          <a {...linkProps('/')} className="flex items-center gap-2.5" aria-label="Sponsor Jobs home"><BrandMark light /><span className="font-display text-[17px] font-bold tracking-[-0.01em]">Sponsor Jobs</span></a>
-          <nav className="ml-8 hidden gap-7 text-[15px] text-white/75 md:flex" aria-label="Page sections">
-            <a href="#stamps" className="py-2.5 hover:text-white">The stamps</a>
-            <a href="#tools" className="py-2.5 hover:text-white">What you get</a>
-            <a href="#questions" className="py-2.5 hover:text-white">Questions</a>
-          </nav>
-          <span className="flex-1" />
-          <a {...linkProps('/login')} className="rounded-xl px-3 py-2.5 text-[15px] font-semibold hover:bg-white/10">Sign in</a>
-          <a {...linkProps('/signup')} className="hidden rounded-xl bg-white px-4 py-2.5 text-[15px] font-semibold text-navy hover:bg-accent-soft sm:block">Create account</a>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="main">
         <section className="passport-cover relative overflow-hidden text-white">
@@ -202,6 +185,11 @@ export function Landing() {
           </div>
         </section>
 
+        <section className="mx-auto max-w-6xl px-5 py-24">
+          <Reveal><h2 className="max-w-[22ch] font-display text-[36px] font-bold leading-[1.08] tracking-[-0.03em] text-balance sm:text-[46px]">Before you apply, check the rules.</h2></Reveal>
+          <div className="mt-8"><GuideList /></div>
+        </section>
+
         <section className="passport-cover text-white">
           <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-5 py-24 md:flex-row md:items-end md:justify-between">
             <h2 className="max-w-[16ch] font-display text-[42px] font-extrabold leading-[1.03] tracking-[-0.035em] text-balance sm:text-[58px]">Apply where sponsorship is possible.</h2>
@@ -210,12 +198,7 @@ export function Landing() {
         </section>
       </main>
 
-      <footer className="bg-navy text-white/65">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-white/15 px-5 py-8 text-[14px] md:flex-row md:justify-between">
-          <p className="flex items-center gap-2"><ShieldCheck className="size-4 shrink-0" aria-hidden />Uses the public register of licensed sponsors{ov?.register_release ? `, published ${new Date(ov.register_release).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}.</p>
-          <p>Independent tool. Not affiliated with the Home Office.</p>
-        </div>
-      </footer>
+      <SiteFooter release={ov?.register_release} />
     </div>
   )
 }

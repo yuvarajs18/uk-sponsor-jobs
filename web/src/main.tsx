@@ -1,15 +1,19 @@
 import { StrictMode, useEffect, useState } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import 'leaflet/dist/leaflet.css'
 import './index.css'
 import App from './App.tsx'
 import { auth, type User } from './api'
 import { AuthPage } from './pages/AuthPage'
 import { BrandMark } from './pages/Brand'
-import { Landing } from './pages/Landing'
+import { publicPage } from './pages/publicPage'
 import { ResetPage } from './pages/ResetPage'
 import { supabase } from './supa'
 import { navigate, useLocation } from './router'
+import { pageFor } from './site'
+
+/** A saved Supabase session means "probably signed in": show the spinner at / rather than flashing the landing page. */
+const mayBeSignedIn = () => { try { return Object.keys(localStorage).some(k => /^sb-.+-auth-token/.test(k)) } catch { return false } }
 
 function Root() {
   const { path, search } = useLocation()
@@ -42,10 +46,12 @@ function Root() {
     if (inApp && !user) navigate(`/login?next=${encodeURIComponent(path + search)}`, true)
     if ((path === '/login' || path === '/signup') && user) navigate('/app', true)
     // Signed out, the site starts at the landing page; signed in, at your Home.
-    if (!inApp && !['/login', '/signup', '/reset'].includes(path) && (user || path !== '/')) navigate(user ? '/app' : '/', true)
+    if (!inApp && !['/login', '/signup', '/reset'].includes(path) && (path === '/' ? user : !pageFor(path))) navigate(user ? '/app' : '/', true)
   }, [user, path, search, inApp])
-  useEffect(() => { if (path === '/') document.title = 'Sponsor Jobs: UK jobs from licensed visa sponsors' }, [path])
+  useEffect(() => { const page = pageFor(path); if (page) document.title = page.title }, [path])
 
+  // Public pages show straight away, before we know who's visiting.
+  if (path === '/' ? !user && (user === null || !mayBeSignedIn()) : pageFor(path)) return publicPage(path)
   if (user === undefined || (inApp && !user)) {
     return <div className="grid h-dvh place-items-center" aria-busy="true"><span className="animate-pulse"><BrandMark size={40} /></span></div>
   }
@@ -54,8 +60,11 @@ function Root() {
   if (inApp && user) return (
     <App key={user.id} user={user} onSignedOut={() => { setUser(null); navigate('/', true) }} />
   )
-  if (path === '/' && !user) return <Landing />
   return <div className="grid h-dvh place-items-center" aria-busy="true"><span className="animate-pulse"><BrandMark size={40} /></span></div>
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><Root /></StrictMode>)
+const el = document.getElementById('root')!
+const root = <StrictMode><Root /></StrictMode>
+// Public pages arrive as finished HTML, so React picks up what's there instead of drawing it again.
+if (el.hasChildNodes() && !(location.pathname === '/' && mayBeSignedIn())) hydrateRoot(el, root)
+else createRoot(el).render(root)
