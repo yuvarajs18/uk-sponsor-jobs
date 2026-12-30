@@ -11,6 +11,10 @@
       "excludeFiles": "{web/**,data/**,output/**,tests/**,supabase/**,agent/static/**,scripts/**,.venv/**,node_modules/**}"
     }
   },
+  "redirects": [
+    { "source": "/(blog|articles|news|insights|learn|resources)/?", "destination": "/guides", "permanent": false },
+    { "source": "/(contact|contact-us|about-us|company)/?", "destination": "/about", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/(login|signup|reset|app)", "destination": "/app.html" },
