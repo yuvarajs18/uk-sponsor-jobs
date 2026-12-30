@@ -6,6 +6,7 @@ import App from './App.tsx'
 import { auth, type User } from './api'
 import { AuthPage } from './pages/AuthPage'
 import { BrandMark } from './pages/Brand'
+import { Landing } from './pages/Landing'
 import { ResetPage } from './pages/ResetPage'
 import { supabase } from './supa'
 import { navigate, useLocation } from './router'
@@ -40,8 +41,8 @@ function Root() {
     if (user === undefined) return
     if (inApp && !user) navigate(`/login?next=${encodeURIComponent(path + search)}`, true)
     if ((path === '/login' || path === '/signup') && user) navigate('/app', true)
-    // The site starts at sign-in: signed out, every other page goes to /login; signed in, to your Home.
-    if (!inApp && !['/login', '/signup', '/reset'].includes(path)) navigate(user ? '/app' : '/login', true)
+    // Signed out, the site starts at the landing page; signed in, at your Home.
+    if (!inApp && !['/login', '/signup', '/reset'].includes(path) && (user || path !== '/')) navigate(user ? '/app' : '/', true)
   }, [user, path, search, inApp])
   useEffect(() => { if (path === '/') document.title = 'Sponsor Jobs: UK jobs from licensed visa sponsors' }, [path])
 
@@ -53,6 +54,7 @@ function Root() {
   if (inApp && user) return (
     <App key={user.id} user={user} onSignedOut={() => { setUser(null); navigate('/', true) }} />
   )
+  if (path === '/' && !user) return <Landing />
   return <div className="grid h-dvh place-items-center" aria-busy="true"><span className="animate-pulse"><BrandMark size={40} /></span></div>
 }
 

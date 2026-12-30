@@ -73,7 +73,7 @@ export function AuthPage({ mode, search, onAuthed }: { mode: Mode; search: strin
       <InkFilter />
       {/* ---------------- left: reassurance */}
       <aside className="relative hidden overflow-hidden bg-navy p-12 text-white lg:flex lg:flex-col">
-        <div className="flex items-center gap-2.5"><BrandMark light /><span className="font-display text-[17px] font-bold">Sponsor Jobs</span></div>
+        <a {...linkProps('/')} className="flex items-center gap-2.5 self-start" aria-label="Sponsor Jobs home"><BrandMark light /><span className="font-display text-[17px] font-bold">Sponsor Jobs</span></a>
         <div className="my-auto max-w-md">
           <div className="flex flex-wrap gap-4">
             {['Mentions sponsorship', 'Not mentioned', 'Mentions sponsorship'].map((s, i) => (
@@ -94,7 +94,7 @@ export function AuthPage({ mode, search, onAuthed }: { mode: Mode; search: strin
       {/* ---------------- right: the form */}
       <main className="flex flex-col px-6 py-8 sm:px-12">
         <div className="mx-auto my-auto w-full max-w-[400px] py-10">
-          <span className="lg:hidden"><BrandMark size={40} /></span>
+          <a {...linkProps('/')} className="inline-block lg:hidden" aria-label="Sponsor Jobs home"><BrandMark size={40} /></a>
           <h1 className="mt-5 font-display text-[32px] font-extrabold tracking-[-0.03em] lg:mt-0">{signup ? 'Create your account' : forgot ? 'Reset your password' : 'Sign in'}</h1>
           <p className="mt-2 text-[15px] text-muted">
             {signup ? 'Already have one? ' : 'New here? '}
